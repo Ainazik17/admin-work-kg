@@ -28,6 +28,7 @@ import {
 	LogoutOutlined,
 	Category,
 	MovieOutlined,
+	WorkspacePremiumOutlined,
 	CampaignOutlined,
 } from '@mui/icons-material'
 import { keyPaths } from '#shared/consts/routing.ts'
@@ -67,6 +68,7 @@ const getMenuItems = () => [
 		path: keyPaths.socialNetworks(),
 		icon: <ShareOutlined />,
 	},
+	{ text: 'WORK KG PRO', path: keyPaths.pro(), icon: <WorkspacePremiumOutlined /> },
 	{ text: 'Сериал', path: keyPaths.series(), icon: <MovieOutlined /> },
 	{ text: 'Рассылка', path: keyPaths.broadcast(), icon: <CampaignOutlined /> },
 	{ text: 'Выплаты', path: keyPaths.payouts(), icon: <PaymentOutlined /> },

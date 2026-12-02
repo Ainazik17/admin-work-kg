@@ -26,6 +26,7 @@ import { Social } from '#pages/SocialTask/Social'
 import { FeedbackPage } from '#pages/Feedback/Feedback'
 import { Categories } from '#pages/Categories/Categories'
 import { SeriesDetails, SeriesList } from '#pages/Series/SeriesPage'
+import { ProPage } from '#pages/Pro/ProPage'
 import { BroadcastPage } from '#pages/Broadcast/BroadcastPage'
 
 const ErrorFallback = lazyWithRetry(
@@ -143,6 +144,10 @@ export const buildAppRoutes = () =>
 						{
 							path: keyPaths.broadcast(),
 							element: <BroadcastPage />,
+						},
+						{
+							path: keyPaths.pro(),
+							element: <ProPage />,
 						},
 						{
 							path: keyPaths.series(),

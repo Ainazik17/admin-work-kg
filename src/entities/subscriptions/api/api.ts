@@ -76,7 +76,7 @@ export type Admin = {
 export type Subscription = {
 	id?: number
 	user?: User
-	planType?: 'ONE_WEEK' | 'ONE_MONTH' | 'THREE_MONTHS'
+	planType?: 'THREE_DAYS' | 'ONE_WEEK' | 'ONE_MONTH' | 'THREE_MONTHS' | 'SIX_MONTHS'
 	startDate?: string
 	endDate?: string
 	isActive?: boolean
@@ -87,7 +87,7 @@ export type Subscription = {
 export type GrantSubscriptionRequest = {
 	telegramId?: number
 	username?: string
-	planType?: 'ONE_WEEK' | 'ONE_MONTH' | 'THREE_MONTHS'
+	planType?: 'THREE_DAYS' | 'ONE_WEEK' | 'ONE_MONTH' | 'THREE_MONTHS' | 'SIX_MONTHS'
 	reason?: string
 }
 export type SortObject = {

@@ -40,6 +40,9 @@ export const keyPaths = {
 	// ========= Broadcast =========
 	broadcast: () => '/broadcast',
 
+	// ========= WORK KG PRO =========
+	pro: () => '/pro',
+
 	// ========= Series =========
 	series: () => '/series',
 	seriesDetails: (id: string = ':id') => `/series/${id}`,

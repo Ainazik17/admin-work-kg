@@ -7,9 +7,11 @@ const columnHelper = createColumnHelper<Subscription>()
 
 // Маппинг для типов планов
 const planNames: Record<string, string> = {
+	THREE_DAYS: '3 Дня',
 	ONE_WEEK: '1 Неделя',
 	ONE_MONTH: '1 Месяц',
 	THREE_MONTHS: '3 Месяца',
+	SIX_MONTHS: '6 Месяцев',
 }
 
 type ColumnsProps = {

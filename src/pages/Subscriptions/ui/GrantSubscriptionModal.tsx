@@ -20,9 +20,9 @@ import {
 } from '#entities/subscriptions/api/api'
 
 const PLAN_OPTIONS = [
-	{ label: '1 неделя (150 сом)', value: 'ONE_WEEK' },
-	{ label: '1 месяц (500 сом)', value: 'ONE_MONTH' },
-	{ label: '3 месяца (1200 сом)', value: 'THREE_MONTHS' },
+	{ label: '1 месяц (599 сом)', value: 'ONE_MONTH' },
+	{ label: '3 месяца (990 сом)', value: 'THREE_MONTHS' },
+	{ label: '6 месяцев (1 790 сом)', value: 'SIX_MONTHS' },
 ] as const
 
 const GrantSubscriptionModal = create(() => {
@@ -32,7 +32,7 @@ const GrantSubscriptionModal = create(() => {
 	const [form, setForm] = useState<GrantSubscriptionRequest>({
 		telegramId: undefined,
 		username: '',
-		planType: 'ONE_WEEK',
+		planType: 'ONE_MONTH',
 		reason: '',
 	})
 
