@@ -18,6 +18,10 @@ import {
 	DashboardOutlined,
 	DescriptionOutlined,
 	WorkOutline,
+	BoltOutlined,
+	HandymanOutlined,
+	GavelOutlined,
+	AccountBalanceOutlined,
 	GroupOutlined,
 	CardMembershipOutlined,
 	ChatBubbleOutline,
@@ -29,50 +33,45 @@ import {
 	Category,
 	MovieOutlined,
 	WorkspacePremiumOutlined,
+	SupportAgentOutlined,
+	BadgeOutlined,
+	BusinessOutlined,
+	InsightsOutlined,
+	HistoryOutlined,
 	CampaignOutlined,
 } from '@mui/icons-material'
 import { keyPaths } from '#shared/consts/routing.ts'
+import { useGetMeQuery } from '#entities/ops/api/api'
 
 const DRAWER_WIDTH = 280
 
+// Меню по ТЗ (п. 14). perm — ключ права из /api/admin/ops/me; разделы без прав не показываются
 const getMenuItems = () => [
-	{
-		text: 'Дашборд',
-		path: keyPaths.dashboard(),
-		icon: <DashboardOutlined />,
-	},
-	{
-		text: 'Анкеты',
-		path: keyPaths.questionnaires(),
-		icon: <DescriptionOutlined />,
-	},
-	{ text: 'Вакансии', path: keyPaths.vacancies(), icon: <WorkOutline /> },
-	{ text: 'Пользователи', path: keyPaths.users(), icon: <GroupOutlined /> },
-	{
-		text: 'Подписки',
-		path: keyPaths.subscriptions(),
-		icon: <CardMembershipOutlined />,
-	},
-	{
-		text: 'Обратная связь',
-		path: keyPaths.feedback(),
-		icon: <ChatBubbleOutline />,
-	},
-	{
-		text: 'Баллы',
-		path: keyPaths.points(),
-		icon: <AccountBalanceWalletOutlined />,
-	},
-	{
-		text: 'Соц. сети',
-		path: keyPaths.socialNetworks(),
-		icon: <ShareOutlined />,
-	},
-	{ text: 'WORK KG PRO', path: keyPaths.pro(), icon: <WorkspacePremiumOutlined /> },
-	{ text: 'Сериал', path: keyPaths.series(), icon: <MovieOutlined /> },
-	{ text: 'Рассылка', path: keyPaths.broadcast(), icon: <CampaignOutlined /> },
-	{ text: 'Выплаты', path: keyPaths.payouts(), icon: <PaymentOutlined /> },
-	{ text: 'Категории', path: keyPaths.categories(), icon: <Category /> },
+	{ text: 'Dashboard', path: keyPaths.dashboard(), icon: <DashboardOutlined />, perm: 'dashboard' },
+	{ text: 'Соискатели', path: keyPaths.seekers(), icon: <DescriptionOutlined />, perm: 'dashboard' },
+	{ text: 'Работодатели', path: keyPaths.employers(), icon: <BusinessOutlined />, perm: 'dashboard' },
+	{ text: 'Вакансии', path: keyPaths.opsVacancies(), icon: <WorkOutline />, perm: 'dashboard' },
+	{ text: 'Разовые задания', path: keyPaths.opsGigs(), icon: <BoltOutlined />, perm: 'dashboard' },
+	{ text: 'Услуги', path: keyPaths.opsServices(), icon: <HandymanOutlined />, perm: 'dashboard' },
+	{ text: 'Вакансии (старый список)', path: keyPaths.vacancies(), icon: <WorkOutline />, perm: 'legacy' },
+	{ text: 'Анкеты (старый список)', path: keyPaths.questionnaires(), icon: <DescriptionOutlined />, perm: 'legacy' },
+	{ text: 'Пользователи', path: keyPaths.users(), icon: <GroupOutlined />, perm: 'legacy' },
+	{ text: 'Техподдержка', path: keyPaths.support(), icon: <SupportAgentOutlined />, perm: 'support' },
+	{ text: 'Модерация', path: keyPaths.moderation(), icon: <GavelOutlined />, perm: 'dashboard' },
+	{ text: 'Операторы', path: keyPaths.staff(), icon: <BadgeOutlined />, perm: 'dashboard' },
+	{ text: 'Статистика', path: keyPaths.analytics(), icon: <InsightsOutlined />, perm: 'legacy' },
+	{ text: 'Журнал действий', path: keyPaths.audit(), icon: <HistoryOutlined />, perm: 'audit.own' },
+	{ text: 'Финансовый контроль', path: keyPaths.financeControl(), icon: <AccountBalanceOutlined />, perm: 'finance.view' },
+	{ text: 'WORK KG PRO и бонусы', path: keyPaths.pro(), icon: <WorkspacePremiumOutlined />, perm: 'finance' },
+	{ text: 'Выплаты', path: keyPaths.payouts(), icon: <PaymentOutlined />, perm: 'finance' },
+	{ text: 'Баллы', path: keyPaths.points(), icon: <AccountBalanceWalletOutlined />, perm: 'finance' },
+	{ text: 'Подписки', path: keyPaths.subscriptions(), icon: <CardMembershipOutlined />, perm: 'finance' },
+	{ text: 'Обратная связь', path: keyPaths.feedback(), icon: <ChatBubbleOutline />, perm: 'legacy' },
+	{ text: 'Рассылка', path: keyPaths.broadcast(), icon: <CampaignOutlined />, perm: 'settings' },
+	{ text: 'Сериал', path: keyPaths.series(), icon: <MovieOutlined />, perm: 'settings' },
+	{ text: 'Категории', path: keyPaths.categories(), icon: <Category />, perm: 'settings' },
+	{ text: 'Соц. сети', path: keyPaths.socialNetworks(), icon: <ShareOutlined />, perm: 'settings' },
+	{ text: 'Настройки', path: keyPaths.settings(), icon: <SettingsOutlined />, perm: 'settings' },
 ]
 
 const Logo = styled(Box)(() => ({
@@ -108,7 +107,9 @@ export const SideBar: React.FC<SideBarProps> = ({
 	const navigate = useNavigate()
 	const theme = useTheme()
 	const isMobile = useMediaQuery(theme.breakpoints.down('md'))
-	const menuItems = getMenuItems()
+	// Разделы по правам текущего сотрудника (пока права не загружены — только Dashboard)
+	const { data: me } = useGetMeQuery()
+	const menuItems = getMenuItems().filter((i) => (me ? me.permissions.includes(i.perm) : i.perm === 'dashboard'))
 
 	// Закрываем drawer при навигации только на мобайле
 	const handleNavClick = () => {

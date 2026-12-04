@@ -43,6 +43,22 @@ export const keyPaths = {
 	// ========= WORK KG PRO =========
 	pro: () => '/pro',
 
+	// ========= Техподдержка =========
+	support: () => '/support',
+
+	// ========= Операционная часть =========
+	analytics: () => '/analytics',
+	staff: () => '/staff',
+	audit: () => '/audit',
+	seekers: () => '/seekers',
+	employers: () => '/employers',
+	opsVacancies: () => '/ops-vacancies',
+	opsGigs: () => '/ops-gigs',
+	opsServices: () => '/ops-services',
+	moderation: () => '/moderation',
+	financeControl: () => '/finance-control',
+	settings: () => '/settings',
+
 	// ========= Series =========
 	series: () => '/series',
 	seriesDetails: (id: string = ':id') => `/series/${id}`,

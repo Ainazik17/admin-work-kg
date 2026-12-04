@@ -27,6 +27,18 @@ import { FeedbackPage } from '#pages/Feedback/Feedback'
 import { Categories } from '#pages/Categories/Categories'
 import { SeriesDetails, SeriesList } from '#pages/Series/SeriesPage'
 import { ProPage } from '#pages/Pro/ProPage'
+import { SupportPage } from '#pages/Support/SupportPage'
+import { OverviewPage } from '#pages/Ops/OverviewPage'
+import { StaffPage } from '#pages/Ops/StaffPage'
+import { AuditPage } from '#pages/Ops/AuditPage'
+import { SeekersPage } from '#pages/Ops/SeekersPage'
+import { EmployersPage } from '#pages/Ops/EmployersPage'
+import { VacanciesOpsPage } from '#pages/Ops/VacanciesOpsPage'
+import { GigsOpsPage } from '#pages/Ops/GigsOpsPage'
+import { ServicesOpsPage } from '#pages/Ops/ServicesOpsPage'
+import { ModerationPage } from '#pages/Ops/ModerationPage'
+import { FinanceControlPage } from '#pages/Ops/FinanceControlPage'
+import { SettingsPage } from '#pages/Ops/SettingsPage'
 import { BroadcastPage } from '#pages/Broadcast/BroadcastPage'
 
 const ErrorFallback = lazyWithRetry(
@@ -79,7 +91,51 @@ export const buildAppRoutes = () =>
 						},
 						{
 							path: keyPaths.dashboard(),
+							element: <OverviewPage />,
+						},
+						{
+							path: keyPaths.analytics(),
 							element: <Dashboard />,
+						},
+						{
+							path: keyPaths.staff(),
+							element: <StaffPage />,
+						},
+						{
+							path: keyPaths.audit(),
+							element: <AuditPage />,
+						},
+						{
+							path: keyPaths.seekers(),
+							element: <SeekersPage />,
+						},
+						{
+							path: keyPaths.employers(),
+							element: <EmployersPage />,
+						},
+						{
+							path: keyPaths.opsVacancies(),
+							element: <VacanciesOpsPage />,
+						},
+						{
+							path: keyPaths.opsGigs(),
+							element: <GigsOpsPage />,
+						},
+						{
+							path: keyPaths.opsServices(),
+							element: <ServicesOpsPage />,
+						},
+						{
+							path: keyPaths.moderation(),
+							element: <ModerationPage />,
+						},
+						{
+							path: keyPaths.financeControl(),
+							element: <FinanceControlPage />,
+						},
+						{
+							path: keyPaths.settings(),
+							element: <SettingsPage />,
 						},
 
 						// Questionnaires / Applications
@@ -148,6 +204,10 @@ export const buildAppRoutes = () =>
 						{
 							path: keyPaths.pro(),
 							element: <ProPage />,
+						},
+						{
+							path: keyPaths.support(),
+							element: <SupportPage />,
 						},
 						{
 							path: keyPaths.series(),
