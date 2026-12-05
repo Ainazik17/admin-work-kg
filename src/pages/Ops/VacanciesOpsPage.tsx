@@ -59,7 +59,9 @@ const d = (s?: string | null) => (s ? new Date(s).toLocaleDateString('ru-RU') : 
 export const VacanciesOpsPage: React.FC = () => {
 	const [f, setF] = useState({ q: '', status: '', cityId: '' as number | '', byOperators: false })
 	const [page, setPage] = useState(0)
-	const [openId, setOpenId] = useState<number | 'new' | null>(null)
+	const [openId, setOpenId] = useState<number | 'new' | null>(() =>
+		new URLSearchParams(window.location.search).get('new') ? 'new' : null,
+	)
 	const { data: dict } = useGetDictionaryQuery()
 	const { data, isFetching } = useGetOpsVacanciesQuery({ ...f, page, size: 20 })
 	const set = (k: keyof typeof f, v: any) => {

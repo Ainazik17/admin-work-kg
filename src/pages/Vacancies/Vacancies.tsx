@@ -19,7 +19,8 @@ import { VacancyResponse } from '#entities/vacancies/api/generated'
 
 import Table from '#shared/ui/table/Table'
 import { getVacanciesColumns } from './lib/getVacanciesColumns'
-import CreateVacancyModal from './ui/CreateVacancyModal'
+import { useNavigate } from 'react-router-dom'
+import { keyPaths } from '#shared/consts/routing.ts'
 import EditVacancyModal from './ui/EditVacancyModal'
 
 export const Vacancies: React.FC = () => {
@@ -37,7 +38,9 @@ export const Vacancies: React.FC = () => {
 
 	const handleEdit = (row: VacancyResponse) =>
 		NiceModal.show(EditVacancyModal, { vacancy: row })
-	const handleCreate = () => NiceModal.show(CreateVacancyModal)
+	const navigate = useNavigate()
+	// Создание — в форме оператора: выбор работодателя/владельца, согласие, черновик → публикация
+	const handleCreate = () => navigate(`${keyPaths.opsVacancies()}?new=1`)
 
 	const handleDelete = async (id: number) => {
 		if (window.confirm('Вы уверены, что хотите удалить эту вакансию?')) {
