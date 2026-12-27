@@ -234,7 +234,7 @@ const ResumeDrawer: React.FC<{ id: number | 'new' | null; onClose: () => void; o
 					<TextField size='small' type='number' label='Возраст' sx={{ width: 120 }} value={form.age ?? ''} onChange={(e) => set('age', num(e.target.value))} />
 				</Box>
 				<Box sx={{ display: 'flex', gap: 1.5 }}>
-					<TextField select size='small' fullWidth label='Сфера' value={form.categoryId ?? ''}
+					<TextField select size='small' fullWidth label='Категория' value={form.categoryId ?? ''}
 						onChange={(e) => setForm((p) => ({ ...p, categoryId: Number(e.target.value), subcategoryId: undefined }))}>
 						{dict?.categories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
 					</TextField>

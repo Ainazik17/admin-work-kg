@@ -19,6 +19,7 @@ const Layout: FC<Props> = ({ headerSlot, sidebarSlot }) => {
 					marginTop='64px'
 					padding='20px 20px 0 20px'
 					width='100%'
+					minWidth={0}
 					bgcolor='#f4f6f8'
 					component='main'
 				>

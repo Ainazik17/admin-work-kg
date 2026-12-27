@@ -20,6 +20,11 @@ export const ACTION_TITLE: Record<string, string> = {
 	GIG_CREATE: 'Создано задание',
 	GIG_UPDATE: 'Изменено задание',
 	GIG_STATUS: 'Статус задания',
+	GIG_DELETE: 'Удалено задание',
+	SERVICE_DELETE: 'Удалена услуга',
+	CATEGORY_CREATE: 'Добавлена категория',
+	CATEGORY_UPDATE: 'Изменена категория',
+	CATEGORY_DELETE: 'Удалена категория',
 	GIG_PHOTO: 'Фото задания',
 	SERVICE_CREATE: 'Создана услуга',
 	SERVICE_UPDATE: 'Изменена услуга',
@@ -63,6 +68,10 @@ export const ACTION_TITLE: Record<string, string> = {
 
 const ENTITY: Record<string, string> = {
 	STAFF: 'Сотрудник',
+	SPHERE: 'Сфера',
+	CATEGORY: 'Категория',
+	PROFESSION: 'Профессия',
+	LISTING_CATEGORY: 'Категория работ и услуг',
 	SUPPORT_TICKET: 'Обращение',
 	RESUME: 'Анкета',
 	VACANCY: 'Вакансия',

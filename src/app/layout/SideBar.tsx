@@ -47,7 +47,7 @@ const DRAWER_WIDTH = 280
 
 // Меню по ТЗ (п. 14). perm — ключ права из /api/admin/ops/me; разделы без прав не показываются
 const getMenuItems = () => [
-	{ text: 'Dashboard', path: keyPaths.dashboard(), icon: <DashboardOutlined />, perm: 'dashboard' },
+	{ text: 'Главная', path: keyPaths.dashboard(), icon: <DashboardOutlined />, perm: 'dashboard' },
 	{ text: 'Соискатели', path: keyPaths.seekers(), icon: <DescriptionOutlined />, perm: 'dashboard' },
 	{ text: 'Работодатели', path: keyPaths.employers(), icon: <BusinessOutlined />, perm: 'dashboard' },
 	{ text: 'Вакансии', path: keyPaths.opsVacancies(), icon: <WorkOutline />, perm: 'dashboard' },
@@ -169,34 +169,6 @@ export const SideBar: React.FC<SideBarProps> = ({
 
 			<Box sx={{ p: 2, pb: 4 }}>
 				<Divider sx={{ mb: 2 }} />
-				<Box
-					component={NavLink}
-					to={keyPaths.profileSettings()}
-					onClick={handleNavClick}
-					sx={{
-						display: 'flex',
-						alignItems: 'center',
-						px: 2,
-						py: 1.5,
-						borderRadius: 3,
-						color: '#64748b',
-						textDecoration: 'none',
-						mb: 1,
-						'&:hover': { bgcolor: '#f8fafc' },
-						'&.active': { color: '#2563eb' },
-					}}
-				>
-					<ListItemIcon sx={{ minWidth: 40 }}>
-						<SettingsOutlined />
-					</ListItemIcon>
-					<ListItemText
-						primary='Настройки'
-						primaryTypographyProps={{
-							fontSize: '0.9rem',
-							fontWeight: 600,
-						}}
-					/>
-				</Box>
 				<Button
 					fullWidth
 					onClick={() => {

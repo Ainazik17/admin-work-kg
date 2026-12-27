@@ -259,9 +259,9 @@ export type CompanyRequest = {
 	consentConfirmed?: boolean
 }
 
-const profiles = api.enhanceEndpoints({ addTagTypes: ['OpsProfiles'] }).injectEndpoints({
+const profiles = api.enhanceEndpoints({ addTagTypes: ['OpsProfiles', 'Categories'] }).injectEndpoints({
 	endpoints: (build) => ({
-		getDictionary: build.query<Dictionary, void>({ query: () => ({ url: `/api/admin/ops/dictionary` }), keepUnusedDataFor: 3600 }),
+		getDictionary: build.query<Dictionary, void>({ query: () => ({ url: `/api/admin/ops/dictionary` }), providesTags: ['Categories'], keepUnusedDataFor: 60 }),
 		searchPeople: build.query<Person[], string>({ query: (q) => ({ url: `/api/admin/ops/people`, params: { q } }) }),
 		getOpsResumes: build.query<Page<ResumeRow>, { q?: string; status?: string; cityId?: number | ''; categoryId?: number | ''; byOperators?: boolean; page?: number; size?: number }>({
 			query: (args) => ({ url: `/api/admin/ops/resumes`, params: clean({ ...args, byOperators: args.byOperators || undefined }) }),
@@ -441,7 +441,9 @@ export const {
 } = vacanciesApi
 
 // ---------- Разовые задания и услуги (этап 4) ----------
-export type CategoryRef = { code: string; title: string }
+export type CategoryRef = { code: string; title: string; active: boolean }
+/** Для формы: видимые категории и та, что уже стоит у объявления */
+export const pickable = (list: CategoryRef[] | undefined, current?: string) => (list || []).filter((c) => c.active || c.code === current)
 export type ListingCategories = { gig: CategoryRef[]; service: CategoryRef[] }
 export type ListingPhoto = { id: number; url: string }
 export type ListingContact = {
@@ -605,9 +607,9 @@ const photoBody = (file: File) => {
 	return body
 }
 
-const listingsApi = api.enhanceEndpoints({ addTagTypes: ['OpsGigs', 'OpsServices'] }).injectEndpoints({
+const listingsApi = api.enhanceEndpoints({ addTagTypes: ['OpsGigs', 'OpsServices', 'Categories'] }).injectEndpoints({
 	endpoints: (build) => ({
-		getListingCategories: build.query<ListingCategories, void>({ query: () => ({ url: `/api/admin/ops/listing-categories` }), keepUnusedDataFor: 3600 }),
+		getListingCategories: build.query<ListingCategories, void>({ query: () => ({ url: `/api/admin/ops/listing-categories` }), providesTags: ['Categories'], keepUnusedDataFor: 60 }),
 
 		getOpsGigs: build.query<Page<GigRow>, ListArgs>({
 			query: (args) => ({ url: `/api/admin/ops/gigs`, params: clean({ ...args, byOperators: args.byOperators || undefined }) }),
@@ -622,6 +624,10 @@ const listingsApi = api.enhanceEndpoints({ addTagTypes: ['OpsGigs', 'OpsServices
 		updateOpsGig: build.mutation<GigView, { id: number; body: GigRequest }>({
 			query: ({ id, body }) => ({ url: `/api/admin/ops/gigs/${id}`, method: 'PUT', body }),
 			invalidatesTags: ['OpsGigs'],
+		}),
+		deleteOpsGig: build.mutation<void, number>({
+			query: (id) => ({ url: `/api/admin/ops/gigs/${id}`, method: 'DELETE' }),
+			invalidatesTags: (_r, e) => (e ? [] : ['OpsGigs', 'Categories']),
 		}),
 		gigStatus: build.mutation<GigView, { id: number; action: string; comment?: string }>({
 			query: ({ id, ...body }) => ({ url: `/api/admin/ops/gigs/${id}/status`, method: 'POST', body }),
@@ -653,6 +659,10 @@ const listingsApi = api.enhanceEndpoints({ addTagTypes: ['OpsGigs', 'OpsServices
 			query: ({ id, body }) => ({ url: `/api/admin/ops/services/${id}`, method: 'PUT', body }),
 			invalidatesTags: ['OpsServices'],
 		}),
+		deleteOpsService: build.mutation<void, number>({
+			query: (id) => ({ url: `/api/admin/ops/services/${id}`, method: 'DELETE' }),
+			invalidatesTags: (_r, e) => (e ? [] : ['OpsServices', 'Categories']),
+		}),
 		serviceStatus: build.mutation<ServiceView, { id: number; action: string; comment?: string }>({
 			query: ({ id, ...body }) => ({ url: `/api/admin/ops/services/${id}/status`, method: 'POST', body }),
 			invalidatesTags: ['OpsServices'],
@@ -675,6 +685,7 @@ export const {
 	useGetGigResponsesQuery,
 	useCreateOpsGigMutation,
 	useUpdateOpsGigMutation,
+	useDeleteOpsGigMutation,
 	useGigStatusMutation,
 	useAddGigPhotoMutation,
 	useDeleteGigPhotoMutation,
@@ -683,6 +694,7 @@ export const {
 	useGetServiceRequestsQuery,
 	useCreateOpsServiceMutation,
 	useUpdateOpsServiceMutation,
+	useDeleteOpsServiceMutation,
 	useServiceStatusMutation,
 	useAddServicePhotoMutation,
 	useDeleteServicePhotoMutation,

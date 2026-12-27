@@ -43,10 +43,13 @@ import {
 	useGetOpsServiceQuery,
 	useGetOpsServicesQuery,
 	useGetServiceRequestsQuery,
+	pickable,
+	useDeleteOpsServiceMutation,
 	useServiceStatusMutation,
 	useUpdateOpsServiceMutation,
 } from '#entities/ops/api/api'
 import { toastUtils } from '#shared/lib/toster'
+import { confirmDelete } from '#shared/ui/confirm-dialog/ConfirmDialog'
 import { getErrorMessage } from '#shared/lib/error.helper'
 import { CompanyPicker, ConsentField, ContactsTable, dt, History, OwnerPicker, PhotoStrip, personLabel } from './shared'
 
@@ -70,6 +73,18 @@ export const ServicesOpsPage: React.FC = () => {
 	const { data: dict } = useGetDictionaryQuery()
 	const { data: cats } = useGetListingCategoriesQuery()
 	const { data, isFetching } = useGetOpsServicesQuery({ ...f, page, size: 20 })
+	const { data: me } = useGetMeQuery()
+	const senior = !!me?.permissions.includes('audit.all')
+	const [setStatus, { isLoading: switching }] = useServiceStatusMutation()
+	/** Быстро включить или выключить объявление, не открывая карточку */
+	const toggle = async (id: number, on: boolean) => {
+		try {
+			const r = await setStatus({ id, action: on ? 'PUBLISH' : 'PAUSE' }).unwrap()
+			toastUtils.success(r.row.status === 'PENDING_REVIEW' ? 'Отправлено на проверку старшему оператору' : on ? 'Теперь видно в приложении' : 'Скрыто из приложения')
+		} catch (e) {
+			toastUtils.error(getErrorMessage(e))
+		}
+	}
 	const set = (k: keyof typeof f, v: any) => {
 		setPage(0)
 		setF((p) => ({ ...p, [k]: v }))
@@ -82,7 +97,7 @@ export const ServicesOpsPage: React.FC = () => {
 				<Button variant='contained' onClick={() => setOpenId('new')}>+ Добавить услугу</Button>
 			</Box>
 			<Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
-				<TextField size='small' label='Поиск: услуга, имя, навык, телефон, ID' sx={{ minWidth: 300 }} value={f.q} onChange={(e) => set('q', e.target.value)} />
+				<TextField size='small' label='Поиск: услуга, имя, навык, телефон, ID' sx={{ width: { xs: '100%', sm: 300 } }} value={f.q} onChange={(e) => set('q', e.target.value)} />
 				<TextField select size='small' label='Статус' sx={{ minWidth: 170 }} value={f.status} onChange={(e) => set('status', e.target.value)}>
 					<MenuItem value=''>Все</MenuItem>
 					{Object.entries(SERVICE_STATUS).map(([k, v]) => <MenuItem key={k} value={k}>{v.label}</MenuItem>)}
@@ -110,6 +125,7 @@ export const ServicesOpsPage: React.FC = () => {
 								<TableCell>Стоимость</TableCell>
 								<TableCell>Рейтинг</TableCell>
 								<TableCell>Статус</TableCell>
+								<TableCell>В приложении</TableCell>
 								<TableCell align='right'>Заявки</TableCell>
 								<TableCell>Кто создал</TableCell>
 							</TableRow>
@@ -127,12 +143,16 @@ export const ServicesOpsPage: React.FC = () => {
 									<TableCell>{s.price}</TableCell>
 									<TableCell>{s.rating != null ? `★ ${s.rating} (${s.reviews})` : s.reviews ? `${s.reviews} работ` : '—'}</TableCell>
 									<TableCell><Chip size='small' label={SERVICE_STATUS[s.status].label} color={SERVICE_STATUS[s.status].color} /></TableCell>
+									<TableCell onClick={(e) => e.stopPropagation()}>
+										<Switch size='small' checked={s.status === 'PUBLISHED'} disabled={switching || s.status === 'BLOCKED' || (s.status === 'PENDING_REVIEW' && !senior)}
+											inputProps={{ 'aria-label': `Показывать «${s.title}» в приложении` }} onChange={(e) => toggle(s.id, e.target.checked)} />
+									</TableCell>
 									<TableCell align='right'>{s.requests}</TableCell>
 									<TableCell>{s.createdByName || 'сам пользователь'}</TableCell>
 								</TableRow>
 							))}
 							{data && !data.content.length && (
-								<TableRow><TableCell colSpan={9} align='center' sx={{ py: 4, color: 'text.secondary' }}>Ничего не найдено</TableCell></TableRow>
+								<TableRow><TableCell colSpan={10} align='center' sx={{ py: 4, color: 'text.secondary' }}>Ничего не найдено</TableCell></TableRow>
 							)}
 						</TableBody>
 					</Table>
@@ -216,6 +236,18 @@ const ServiceDrawer: React.FC<{ id: number | 'new' | null; onClose: () => void; 
 				await update({ id: id as number, body }).unwrap()
 				toastUtils.success('Сохранено')
 			}
+		} catch (e) {
+			toastUtils.error(getErrorMessage(e))
+		}
+	}
+
+	const [remove, { isLoading: removing }] = useDeleteOpsServiceMutation()
+	const del = async () => {
+		if (!(await confirmDelete({ title: 'Удалить «' + view?.row.title + '»?', text: 'Фото и отклики тоже удалятся. Вернуть нельзя — если сомневаетесь, лучше скройте.' }))) return
+		try {
+			await remove(id as number).unwrap()
+			toastUtils.success('Услуга удалена')
+			onClose()
 		} catch (e) {
 			toastUtils.error(getErrorMessage(e))
 		}
@@ -307,7 +339,7 @@ const ServiceDrawer: React.FC<{ id: number | 'new' | null; onClose: () => void; 
 						<TextField size='small' label='Название услуги' placeholder='Электрик: проводка, розетки, щитки' value={form.title} onChange={(e) => set('title', e.target.value)} />
 						<Box sx={{ display: 'flex', gap: 1.5 }}>
 							<TextField select size='small' fullWidth label='Категория' value={form.category || ''} onChange={(e) => set('category', e.target.value)}>
-								{cats?.service.map((c) => <MenuItem key={c.code} value={c.code}>{c.title}</MenuItem>)}
+								{pickable(cats?.service, form.category).map((c) => <MenuItem key={c.code} value={c.code}>{c.title}</MenuItem>)}
 							</TextField>
 							<TextField size='small' fullWidth label='Имя специалиста или компании' placeholder='как в профиле' value={form.displayName || ''} onChange={(e) => set('displayName', e.target.value)} />
 						</Box>
@@ -374,6 +406,7 @@ const ServiceDrawer: React.FC<{ id: number | 'new' | null; onClose: () => void; 
 								</>
 							)}
 							{st === 'BLOCKED' && senior && <Button variant='outlined' onClick={() => act('UNBLOCK')}>Разблокировать</Button>}
+							{!isNew && senior && <Button color='error' disabled={removing} onClick={del}>Удалить навсегда</Button>}
 						</Box>
 						{view && <History items={view.history} />}
 					</>

@@ -37,7 +37,7 @@ export const Header = ({ onDrawerToggle }: HeaderProps) => {
 				{isMobile && (
 					<IconButton
 						onClick={onDrawerToggle}
-						edge='start'
+						aria-label='Открыть меню'
 						sx={{ mr: 1, color: '#333' }}
 					>
 						<Menu size={22} />
